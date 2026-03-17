@@ -25,14 +25,9 @@
               <StayHome Hp="{hp}"/>
             </ReactiveSequence>
           </Sequence>
-          <ReactiveSequence>
-            <Inverter>
-              <ZsCondition Zone_status="{zone_status}"/>
-            </Inverter>
-            <PubNav2Goal goal_pose="{main_position}"
-                         frame_id="map"
-                         min_pub_interval_ms="500"/>
-          </ReactiveSequence>
+          <PubNav2Goal goal_pose="{main_position}"
+                       frame_id="map"
+                       min_pub_interval_ms="500"/>
           <AlwaysSuccess/>
         </ReactiveFallback>
       </KeepRunningUntilFailure>
@@ -70,10 +65,6 @@
       <output_port name="Self_status"/>
       <output_port name="Is_recover"/>
     </Action>
-    <Condition ID="ZsCondition"
-               editable="true">
-      <input_port name="Zone_status"/>
-    </Condition>
   </TreeNodesModel>
 
 </root>
