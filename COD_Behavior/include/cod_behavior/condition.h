@@ -20,9 +20,7 @@ public:
             );
         }
         float hp = hp_.value();
-        std::cout << "hp:" << hp << std::endl;
         if (hp < 210) {
-            std::cout << "hp < 150\n";
             return BT::NodeStatus::SUCCESS;
         }
 
@@ -49,7 +47,6 @@ public:
         }
         bool zone_status = zone_status_.value();
         if (zone_status) {
-            std::cout << "zone_status:True......." <<std::endl;
             return BT::NodeStatus::SUCCESS;
         }
         return BT::NodeStatus::FAILURE;
@@ -75,7 +72,6 @@ public:
         }
         float hp = hp_.value();
         if (hp >= 350) {
-            std::cout << "hp >= 300\n";
             return BT::NodeStatus::SUCCESS;
         }
 
@@ -102,7 +98,6 @@ public:
         }
         bool is_defence = is_defence_.value();
         if (is_defence) {
-            std::cout << "is_defence:True......." <<std::endl;
             return BT::NodeStatus::SUCCESS;
         }
         return BT::NodeStatus::FAILURE;
@@ -128,7 +123,37 @@ public:
         }
         bool is_attack = is_attack_.value();
         if (is_attack) {
-            std::cout << "is_attack:True......." <<std::endl;
+            return BT::NodeStatus::SUCCESS;
+        }
+        return BT::NodeStatus::FAILURE;
+    }
+};
+
+class OffensiveCondition : public BT::ConditionNode {
+public:
+    OffensiveCondition(const std::string &name, const BT::NodeConfiguration &config)
+        : BT::ConditionNode(name, config) {}
+
+    static BT::PortsList providedPorts() {
+        return {
+            BT::InputPort<bool>("Zone_status"),
+            BT::InputPort<bool>("Self_stattus")
+        };
+    }
+
+    BT::NodeStatus tick() override {
+        auto zone_status_ = getInput<bool>("Zone_status");
+        auto self_status_ = getInput<bool>("Self_stattus");
+
+        if (!zone_status_ || !self_status_) {
+            throw BT::RuntimeError(
+                "missing input [Zone_status]: ", zone_status_.error(),
+                "missing input [Self_stattus]: ", self_status_.error()
+            );
+        }
+        bool zone_status = zone_status_.value();
+        bool self_status = self_status_.value();
+        if (zone_status && !self_status) {
             return BT::NodeStatus::SUCCESS;
         }
         return BT::NodeStatus::FAILURE;

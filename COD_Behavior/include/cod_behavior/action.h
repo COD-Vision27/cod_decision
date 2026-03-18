@@ -196,7 +196,7 @@ public:
     static BT::PortsList providedPorts() {
         return providedBasicPorts({
             BT::InputPort<std::string>("waypoint_file", "航点 CSV 文件的绝对路径"),
-            BT::InputPort<std::string>("frame_id", "map", "坐标系 ID，默认为 map"),
+            BT::InputPort<std::string>("frame_id", "map", "坐标系 ID,默认为 map"),
             BT::OutputPort<int>("current_waypoint", "当前正在前往的航点索引"),
         });
     }
@@ -234,7 +234,7 @@ public:
         RCLCPP_INFO(logger(), "FollowWaypointsAction: 已加载 %lu 个航点，准备下发", static_cast<unsigned long>(waypoints.size()));
         for (size_t i = 0; i < waypoints.size(); ++i) {
             RCLCPP_INFO(logger(), "  航点[%lu]: [%.2f, %.2f]",
-                        static_cast<unsigned long>(i), waypoints[i].pose.position.x, waypoints[i].pose.position.y);
+            static_cast<unsigned long>(i), waypoints[i].pose.position.x, waypoints[i].pose.position.y);
         }
         return true;
     }
@@ -271,9 +271,7 @@ public:
         // 将反馈日志降为 DEBUG，避免频繁 INFO 污染日志
         RCLCPP_DEBUG(logger(), "FollowWaypointsAction: 正在前往航点 %u", static_cast<unsigned>(feedback->current_waypoint));
         // 将当前航点索引写回黑板
-        std::cout<<"set......................................."<<std::endl;
         setOutput("current_waypoint", static_cast<int>(feedback->current_waypoint));
-        std::cout<<"ste111111111111111........................"<<std::endl;
         return BT::NodeStatus::RUNNING;
     }
 
@@ -299,7 +297,7 @@ public:
     static BT::PortsList providedPorts() {
         return providedBasicPorts({
             BT::InputPort<std::string>("waypoint_file", "航点 CSV 文件的绝对路径"),
-            BT::InputPort<std::string>("frame_id", "map", "坐标系 ID，默认为 map"),
+            BT::InputPort<std::string>("frame_id", "map", "坐标系 ID,默认为 map"),
             BT::OutputPort<int>("current_waypoint", "当前正在前往的航点索引"),
         });
     }
@@ -425,6 +423,11 @@ public:
         setOutput("Is_attack", is_attack);
         setOutput("Self_status", self_status);
         setOutput("Is_recover", is_recover);
+
+        std::cout << "WriteToBlackboard: hp=" << hp
+                  << ", zone_status=" << zone_status
+                  << ", self_status=" << self_status
+                  << std::endl;
 
         return BT::NodeStatus::SUCCESS;
     }
@@ -627,7 +630,7 @@ public:
 
     static BT::PortsList providedPorts() {
         return {
-            BT::InputPort<double>("duration_sec", 5.0, "等待时长 (秒)，0 则跳过"),
+            BT::InputPort<double>("duration_sec", 5.0, "等待时长 (秒),0 则跳过"),
         };
     }
 

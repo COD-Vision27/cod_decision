@@ -25,6 +25,13 @@
               <StayHome Hp="{hp}"/>
             </ReactiveSequence>
           </Sequence>
+          <ReactiveSequence>
+            <OffensiveCondition Zone_status="{zone_status}"
+                                Self_stattus="{self_status}"/>
+            <PubNav2Goal goal_pose="{ap_position1}"
+                         frame_id="map"
+                         min_pub_interval_ms="500"/>
+          </ReactiveSequence>
           <Sequence>
             <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
                            frame_id="map"
@@ -83,6 +90,13 @@
             editable="true">
       <inout_port name="wp_idx"/>
       <input_port name="total_waypoints"/>
+    </Action>
+    <Action ID="OffensiveCondition"
+            editable="true">
+      <input_port name="Zone_status"
+                  type="bool"/>
+      <input_port name="Self_stattus"
+                  type="bool"/>
     </Action>
     <Action ID="PubNav2Goal"
             editable="true">
