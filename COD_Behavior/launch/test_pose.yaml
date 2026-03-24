@@ -16,7 +16,7 @@ cod_behavior:
         frame_id: "map"
         position:
           x: 5.05161
-          y: -2.56074
+          y: -4.56074
           z: 0.0
         orientation:
           w: 1.0
@@ -54,7 +54,7 @@ cod_behavior:
         frame_id: "map"
         position:
           x: 3.05161
-          y: -4.0
+          y: 4.0
           z: 0.0
         orientation:
           w: 1.0

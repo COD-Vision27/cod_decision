@@ -86,6 +86,7 @@ int main(int argc, char **argv) {
     factory.registerNodeType<DefencePatrolConditioin>("DefencePatrolConditioin");
     factory.registerNodeType<AttackPatrolCondition>("AttackPatrolCondition");
     factory.registerNodeType<OffensiveCondition>("OffensiveCondition");
+    factory.registerNodeType<ZonePatrolCondition>("ZonePatrolCondition");
 
     // PubNav2Goal 巡逻方案节点
     factory.registerNodeType<LoadWaypoints>("LoadWaypoints");
@@ -136,6 +137,9 @@ int main(int argc, char **argv) {
         blackboard->set<bool>("is_attack", false);
         blackboard->set<double>("distance", 0);
         blackboard->set<int>("wp_idx", 0);
+        blackboard->set<double>("wait_sec", 5.0);
+
+
         
         BT::Groot2Publisher publisher(tree, 5555);
 

@@ -3,9 +3,12 @@
       main_tree_to_execute="Main_tree">
   <BehaviorTree ID="Main_tree">
     <Sequence>
-      <PubNav2Goal goal_pose="{main_position}"
-                   frame_id="map"
-                   min_pub_interval_ms="500"/>
+      <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
+                                  frame_id="map"
+                                  current_waypoint="{wp_idx}"/>
+      <Delay delay_msec="5000">
+        <AlwaysSuccess/>
+      </Delay>
       <KeepRunningUntilFailure>
         <ReactiveFallback>
           <Inverter>
@@ -18,22 +21,19 @@
           </Inverter>
           <Sequence>
             <HpCondition Hp="{hp}"/>
-            <ReactiveSequence>
-              <PubNav2Goal goal_pose="{home_position}"
-                           frame_id="map"
-                           min_pub_interval_ms="500"/>
+            <Sequence>
+              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_home.csv"
+                                          frame_id="map"
+                                          current_waypoint="{wp_idx}"/>
               <StayHome Hp="{hp}"/>
-            </ReactiveSequence>
+              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
+                                          frame_id="map"
+                                          current_waypoint="{wp_idx}"/>
+            </Sequence>
           </Sequence>
           <ReactiveSequence>
-            <OffensiveCondition Zone_status="{zone_status}"
-                                Self_stattus="{self_status}"/>
-            <PubNav2Goal goal_pose="{ap_position1}"
-                         frame_id="map"
-                         min_pub_interval_ms="500"/>
-          </ReactiveSequence>
-          <Sequence>
-            <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
+            <ZonePatrolCondition Zone_status="{zone_status}"/>
+            <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
@@ -44,7 +44,33 @@
                                     wait_times="{wait_times}"
                                     wp_idx="{wp_idx}"
                                     current_goal="{current_goal}"
-                                    current_wait_sec="5.0"/>
+                                    current_wait_sec="{wait_sec}"/>
+                <ReactiveSequence>
+                  <PubNav2Goal goal_pose="{current_goal}"
+                               frame_id="map"
+                               min_pub_interval_ms="500"/>
+                  <WaitUntilReached goal_pose="{current_goal}"
+                                    tolerance="0.5"/>
+                </ReactiveSequence>
+                <WaitDuration duration_sec="5.0"/>
+                <NextWaypoint wp_idx="{wp_idx}"
+                              total_waypoints="{total_wp}"/>
+              </Sequence>
+            </KeepRunningUntilFailure>
+          </ReactiveSequence>
+          <Sequence>
+            <LoadWaypoints waypoint_file="/home/ysl/CSV/preload_patrol.csv"
+                           frame_id="map"
+                           waypoints="{waypoints}"
+                           wait_times="{wait_times}"
+                           total_waypoints="{total_wp}"/>
+            <KeepRunningUntilFailure>
+              <Sequence>
+                <GetCurrentWaypoint waypoints="{waypoints}"
+                                    wait_times="{wait_times}"
+                                    wp_idx="{wp_idx}"
+                                    current_goal="{current_goal}"
+                                    current_wait_sec="{wait_sec}"/>
                 <ReactiveSequence>
                   <PubNav2Goal goal_pose="{current_goal}"
                                frame_id="map"
@@ -86,17 +112,16 @@
       <output_port name="wait_times"/>
       <output_port name="total_waypoints"/>
     </Action>
+    <Action ID="NavigateThroughPosesAction"
+            editable="true">
+      <input_port name="waypoint_file"/>
+      <input_port name="frame_id"/>
+      <output_port name="current_waypoint"/>
+    </Action>
     <Action ID="NextWaypoint"
             editable="true">
       <inout_port name="wp_idx"/>
       <input_port name="total_waypoints"/>
-    </Action>
-    <Action ID="OffensiveCondition"
-            editable="true">
-      <input_port name="Zone_status"
-                  type="bool"/>
-      <input_port name="Self_stattus"
-                  type="bool"/>
     </Action>
     <Action ID="PubNav2Goal"
             editable="true">
@@ -126,6 +151,11 @@
       <output_port name="Self_status"/>
       <output_port name="Is_recover"/>
     </Action>
+    <Condition ID="ZonePatrolCondition"
+               editable="true">
+      <input_port name="Zone_status"
+                  type="bool"/>
+    </Condition>
   </TreeNodesModel>
 
 </root>

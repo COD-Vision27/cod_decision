@@ -159,3 +159,30 @@ public:
         return BT::NodeStatus::FAILURE;
     }
 };
+
+class ZonePatrolCondition : public BT::ConditionNode {
+public:
+    ZonePatrolCondition(const std::string &name, const BT::NodeConfiguration &config)
+        : BT::ConditionNode(name, config) {}
+
+    static BT::PortsList providedPorts() {
+        return {
+            BT::InputPort<bool>("Zone_status")  
+        };
+    }
+
+    BT::NodeStatus tick() override {
+        auto zone_status_ = getInput<bool>("Zone_status");
+
+        if (!zone_status_) {
+            throw BT::RuntimeError(
+                "missing input [Zone_status]: ", zone_status_.error()   
+            );
+        }
+        bool zone_status = zone_status_.value();
+        if (!zone_status) {
+            return BT::NodeStatus::SUCCESS;
+        }
+        return BT::NodeStatus::FAILURE;
+    }
+};

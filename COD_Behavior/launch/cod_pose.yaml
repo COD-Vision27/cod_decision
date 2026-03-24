@@ -1,7 +1,7 @@
 cod_behavior:
   ros__parameters:
     cod_bt_path:
-      "COD_Behavior/cod_bt/singlenav_tree.xml"
+      "COD_Behavior/cod_bt/singlenav_attack_tree.xml"
     nav_pose:
       home:  #补给区位置坐标
         frame_id: "map"
@@ -15,8 +15,8 @@ cod_behavior:
       main:  #中心增益区位置坐标1
         frame_id: "map"
         position:
-          x: 5.05161
-          y: -2.56074
+          x: 5.42757
+          y: -2.54225
           z: 0.0
         orientation:
           w: 1.0

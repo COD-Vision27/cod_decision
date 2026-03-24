@@ -19,7 +19,7 @@ public:
 
         // 创建定时器，每 500ms 调用一次回调函数
         timer_ = this->create_wall_timer(
-            std::chrono::milliseconds(50),
+            std::chrono::milliseconds(1),
             std::bind(&sendmsg::timer_callback, this));
     }
 
@@ -54,15 +54,15 @@ int main(int argc, char *argv[]) {
     auto node = std::make_shared<sendmsg>();
 
     // 运行 ROS2 节点
-    while (rclcpp::ok()) {
-        // 处理ROS2事件，包括定时器回调
-        rclcpp::spin_some(node);
+    // while (rclcpp::ok()) {
+    //     // 处理ROS2事件，包括定时器回调
+    //     rclcpp::spin_some(node);
 
-        // 这里可以添加其他自定义任务
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
+    //     // 这里可以添加其他自定义任务
+    //     std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    // }
     // 运行 ROS2 节点
-    //rclcpp::spin(node);
+    rclcpp::spin(node);
 
     // 关闭 ROS2
     rclcpp::shutdown();

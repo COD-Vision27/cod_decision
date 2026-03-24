@@ -26,7 +26,7 @@
             </ReactiveSequence>
           </Sequence>
           <Sequence>
-            <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
+            <LoadWaypoints waypoint_file="/home/ysl/patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
@@ -37,7 +37,7 @@
                                     wait_times="{wait_times}"
                                     wp_idx="{wp_idx}"
                                     current_goal="{current_goal}"
-                                    current_wait_sec="5.0"/>
+                                    current_wait_sec="{wait_sec}"/>
                 <ReactiveSequence>
                   <PubNav2Goal goal_pose="{current_goal}"
                                frame_id="map"
