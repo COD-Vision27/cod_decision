@@ -3,7 +3,7 @@
       main_tree_to_execute="Main_tree">
   <BehaviorTree ID="Main_tree">
     <Sequence>
-      <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
+      <NavigateThroughPosesAction waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/go_gain.csv"
                                   frame_id="map"
                                   current_waypoint="{wp_idx}"/>
       <Delay delay_msec="5000">
@@ -22,11 +22,11 @@
           <Sequence>
             <HpCondition Hp="{hp}"/>
             <Sequence>
-              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_home.csv"
+              <NavigateThroughPosesAction waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/go_home.csv"
                                           frame_id="map"
                                           current_waypoint="{wp_idx}"/>
               <StayHome Hp="{hp}"/>
-              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
+              <NavigateThroughPosesAction waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/go_gain.csv"
                                           frame_id="map"
                                           current_waypoint="{wp_idx}"/>
             </Sequence>
@@ -34,7 +34,7 @@
           <ReactiveSequence>
             <ZonePatrolCondition Zone_status="{zone_status}"/>
             <Sequence>
-              <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
+              <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
                              frame_id="map"
                              waypoints="{waypoints}"
                              wait_times="{wait_times}"
@@ -62,7 +62,7 @@
             </Sequence>
           </ReactiveSequence>
           <Sequence>
-            <LoadWaypoints waypoint_file="/home/ysl/CSV/preload_patrol.csv"
+            <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/preload_patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"

@@ -3,7 +3,7 @@ cod_behavior:
     cod_bt_path:
       "COD_Behavior/cod_bt/test.xml"
     nav_pose:
-      home:  #补给区位置坐标
+      home:  
         frame_id: "map"
         position:
           x: 0.0
@@ -12,16 +12,17 @@ cod_behavior:
         orientation:
           w: 1.0
 
-      main:  #中心增益区位置坐标1
+     main:
         frame_id: "map"
         position:
-          x: 5.05161
-          y: -4.56074
+          x: 5.42757
+          y: -2.54225
           z: 0.0
         orientation:
           w: 1.0
 
-      main1:  #中心增益区位置坐标2
+
+      main1:  
         frame_id: "map"
         position:
           x: 5.05161
@@ -31,7 +32,7 @@ cod_behavior:
           w: 1.0
 
     D_patrol_pose:
-      first:  #回防位置坐标1
+      first:  
         frame_id: "map"
         position:
           x: 2.0
@@ -40,7 +41,7 @@ cod_behavior:
         orientation:
           w: 1.0
 
-      second:  #回防位置坐标2
+      second:  
         frame_id: "map"
         position:
           x: -2.0
@@ -50,7 +51,7 @@ cod_behavior:
           w: 1.0
 
     A_patrol_pose:
-      first:  #前压位置坐标1
+      first:  
         frame_id: "map"
         position:
           x: 3.05161
@@ -59,7 +60,7 @@ cod_behavior:
         orientation:
           w: 1.0
 
-      second:  #前压位置坐标2
+      second:  
         frame_id: "map"
         position:
           x: 1.05161
