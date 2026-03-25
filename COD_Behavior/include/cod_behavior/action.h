@@ -465,6 +465,8 @@ public:
             BT::OutputPort<std::vector<geometry_msgs::msg::PoseStamped>>("waypoints", "航点列表"),
             BT::OutputPort<std::vector<double>>("wait_times", "每个航点的等待时间 (秒)"),
             BT::OutputPort<int>("total_waypoints", "航点总数"),
+            BT::OutputPort<int>("wp_idx", "当前航点索引"),
+
         };
     }
 
@@ -493,6 +495,7 @@ public:
         setOutput("waypoints", waypoints);
         setOutput("wait_times", wait_times);
         setOutput("total_waypoints", static_cast<int>(waypoints.size()));
+        setOutput("wp_idx", 0);
         return BT::NodeStatus::SUCCESS;
     }
 };
@@ -525,6 +528,7 @@ public:
 
         const auto &waypoints = wp_res.value();
         int idx = idx_res.value();
+        std::cout << "GetCurrentWaypoint: 当前航点索引 idx=" << idx <<"..........................."<< std::endl;
 
         if (waypoints.empty() || idx < 0 || idx >= static_cast<int>(waypoints.size())) {
             RCLCPP_ERROR(rclcpp::get_logger("GetCurrentWaypoint"),

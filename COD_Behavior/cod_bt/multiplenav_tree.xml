@@ -30,14 +30,15 @@
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
-                           total_waypoints="{total_wp}"/>
+                           total_waypoints="{total_wp}"
+                           wp_idx="{wp_idx}"/>
             <KeepRunningUntilFailure>
               <Sequence>
                 <GetCurrentWaypoint waypoints="{waypoints}"
                                     wait_times="{wait_times}"
                                     wp_idx="{wp_idx}"
                                     current_goal="{current_goal}"
-                                    current_wait_sec="5.0"/>
+                                    current_wait_sec="{wait_sec}"/>
                 <ReactiveSequence>
                   <PubNav2Goal goal_pose="{current_goal}"
                                frame_id="map"
@@ -78,6 +79,7 @@
       <output_port name="waypoints"/>
       <output_port name="wait_times"/>
       <output_port name="total_waypoints"/>
+      <output_port name="wp_idx"/>
     </Action>
     <Action ID="NavigateThroughPosesAction"
             editable="true">

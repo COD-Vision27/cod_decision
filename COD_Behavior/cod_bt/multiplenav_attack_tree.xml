@@ -33,37 +33,41 @@
           </Sequence>
           <ReactiveSequence>
             <ZonePatrolCondition Zone_status="{zone_status}"/>
-            <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
-                           frame_id="map"
-                           waypoints="{waypoints}"
-                           wait_times="{wait_times}"
-                           total_waypoints="{total_wp}"/>
-            <KeepRunningUntilFailure>
-              <Sequence>
-                <GetCurrentWaypoint waypoints="{waypoints}"
-                                    wait_times="{wait_times}"
-                                    wp_idx="{wp_idx}"
-                                    current_goal="{current_goal}"
-                                    current_wait_sec="{wait_sec}"/>
-                <ReactiveSequence>
-                  <PubNav2Goal goal_pose="{current_goal}"
-                               frame_id="map"
-                               min_pub_interval_ms="500"/>
-                  <WaitUntilReached goal_pose="{current_goal}"
-                                    tolerance="0.5"/>
-                </ReactiveSequence>
-                <WaitDuration duration_sec="5.0"/>
-                <NextWaypoint wp_idx="{wp_idx}"
-                              total_waypoints="{total_wp}"/>
-              </Sequence>
-            </KeepRunningUntilFailure>
+            <Sequence>
+              <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
+                             frame_id="map"
+                             waypoints="{waypoints}"
+                             wait_times="{wait_times}"
+                             total_waypoints="{total_wp}"
+                             wp_idx="{wp_idx}"/>
+              <KeepRunningUntilFailure>
+                <Sequence>
+                  <GetCurrentWaypoint waypoints="{waypoints}"
+                                      wait_times="{wait_times}"
+                                      wp_idx="{wp_idx}"
+                                      current_goal="{current_goal}"
+                                      current_wait_sec="{wait_sec}"/>
+                  <ReactiveSequence>
+                    <PubNav2Goal goal_pose="{current_goal}"
+                                 frame_id="map"
+                                 min_pub_interval_ms="500"/>
+                    <WaitUntilReached goal_pose="{current_goal}"
+                                      tolerance="0.5"/>
+                  </ReactiveSequence>
+                  <WaitDuration duration_sec="5.0"/>
+                  <NextWaypoint wp_idx="{wp_idx}"
+                                total_waypoints="{total_wp}"/>
+                </Sequence>
+              </KeepRunningUntilFailure>
+            </Sequence>
           </ReactiveSequence>
           <Sequence>
             <LoadWaypoints waypoint_file="/home/ysl/CSV/preload_patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
-                           total_waypoints="{total_wp}"/>
+                           total_waypoints="{total_wp}"
+                           wp_idx="{wp_idx}"/>
             <KeepRunningUntilFailure>
               <Sequence>
                 <GetCurrentWaypoint waypoints="{waypoints}"
@@ -111,6 +115,7 @@
       <output_port name="waypoints"/>
       <output_port name="wait_times"/>
       <output_port name="total_waypoints"/>
+      <output_port name="wp_idx"/>
     </Action>
     <Action ID="NavigateThroughPosesAction"
             editable="true">

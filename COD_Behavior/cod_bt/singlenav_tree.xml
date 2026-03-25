@@ -30,7 +30,8 @@
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
-                           total_waypoints="{total_wp}"/>
+                           total_waypoints="{total_wp}"
+                           wp_idx="{wp_idx}"/>
             <KeepRunningUntilFailure>
               <Sequence>
                 <GetCurrentWaypoint waypoints="{waypoints}"
@@ -78,6 +79,7 @@
       <output_port name="waypoints"/>
       <output_port name="wait_times"/>
       <output_port name="total_waypoints"/>
+      <output_port name="wp_idx"/>
     </Action>
     <Action ID="NextWaypoint"
             editable="true">

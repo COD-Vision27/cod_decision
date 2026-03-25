@@ -30,7 +30,7 @@ private:
         msg.judge_system_data.is_defence = false;
         msg.judge_system_data.is_attack = false;
 
-        RCLCPP_INFO(this->get_logger(), "使用hp = 200.0      zone_status = false      is_defence = false         is_attack = false...........................\n");
+        RCLCPP_INFO(this->get_logger(), "使用hp = 200.0      zone_status = false      is_defence = false         is_attack = false\n");
 
         // 发布消息
         publisher_->publish(msg);

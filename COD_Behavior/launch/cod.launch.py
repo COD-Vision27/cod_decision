@@ -27,6 +27,6 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        # serial_node,
+        serial_node,
         behavior_node
     ])
