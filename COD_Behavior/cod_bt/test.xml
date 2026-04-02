@@ -3,10 +3,10 @@
       main_tree_to_execute="Main_tree">
   <BehaviorTree ID="Main_tree">
     <Sequence>
-      <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
-                                  frame_id="map"
-                                  current_waypoint="{wp_idx}"/>
-      <Delay delay_msec="5000">
+      <PubNav2Goal goal_pose="{main_position}"
+                   frame_id="map"
+                   min_pub_interval_ms="500"/>
+      <Delay delay_msec="10000">
         <AlwaysSuccess/>
       </Delay>
       <KeepRunningUntilFailure>
@@ -21,20 +21,20 @@
           </Inverter>
           <Sequence>
             <HpCondition Hp="{hp}"/>
-            <Sequence>
-              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_home.csv"
-                                          frame_id="map"
-                                          current_waypoint="{wp_idx}"/>
+            <ReactiveSequence>
+              <PubNav2Goal goal_pose="{home_position}"
+                           frame_id="map"
+                           min_pub_interval_ms="500"/>
               <StayHome Hp="{hp}"/>
-              <NavigateThroughPosesAction waypoint_file="/home/ysl/CSV/go_gain.csv"
-                                          frame_id="map"
-                                          current_waypoint="{wp_idx}"/>
-            </Sequence>
+              <PubNav2Goal goal_pose="{main_position}"
+                           frame_id="map"
+                           min_pub_interval_ms="500"/>
+            </ReactiveSequence>
           </Sequence>
           <ReactiveSequence>
             <ZonePatrolCondition Zone_status="{zone_status}"/>
             <Sequence>
-              <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
+              <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
                              frame_id="map"
                              waypoints="{waypoints}"
                              wait_times="{wait_times}"
@@ -62,7 +62,7 @@
             </Sequence>
           </ReactiveSequence>
           <Sequence>
-            <LoadWaypoints waypoint_file="/home/ysl/CSV/preload_patrol.csv"
+            <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/preload_patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
@@ -116,12 +116,6 @@
       <output_port name="wait_times"/>
       <output_port name="total_waypoints"/>
       <output_port name="wp_idx"/>
-    </Action>
-    <Action ID="NavigateThroughPosesAction"
-            editable="true">
-      <input_port name="waypoint_file"/>
-      <input_port name="frame_id"/>
-      <output_port name="current_waypoint"/>
     </Action>
     <Action ID="NextWaypoint"
             editable="true">

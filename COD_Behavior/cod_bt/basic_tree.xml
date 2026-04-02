@@ -33,7 +33,7 @@
                          frame_id="map"
                          min_pub_interval_ms="500"/>
           </ReactiveSequence>
-          <PubNav2Goal goal_pose="{ap_position1}"
+          <PubNav2Goal goal_pose="{main_position}"
                        frame_id="map"
                        min_pub_interval_ms="500"/>
           <AlwaysSuccess/>

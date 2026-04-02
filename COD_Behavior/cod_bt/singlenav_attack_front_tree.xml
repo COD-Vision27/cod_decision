@@ -6,7 +6,7 @@
       <PubNav2Goal goal_pose="{main_position}"
                    frame_id="map"
                    min_pub_interval_ms="500"/>
-      <Delay delay_msec="5000">
+      <Delay delay_msec="10000">
         <AlwaysSuccess/>
       </Delay>
       <KeepRunningUntilFailure>
