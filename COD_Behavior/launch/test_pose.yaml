@@ -1,7 +1,7 @@
 cod_behavior:
   ros__parameters:
     cod_bt_path:
-      "COD_Behavior/cod_bt/test.xml"
+      "COD_Behavior/cod_bt/singlenav_attack_front_tree.xml"
     nav_pose:
       home:  
         frame_id: "map"
@@ -12,7 +12,7 @@ cod_behavior:
         orientation:
           w: 1.0
 
-     main:
+      main:
         frame_id: "map"
         position:
           x: 4.59319

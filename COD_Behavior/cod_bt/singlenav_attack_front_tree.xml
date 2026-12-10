@@ -12,7 +12,11 @@
       <KeepRunningUntilFailure>
         <ReactiveFallback>
           <Inverter>
-            <WriteToBlackboard Hp="{hp}"
+            <WriteToBlackboard Data_valid="{serial_data_valid}" Hp="{hp}"
+                               send_enabled="{serial_send_enabled}"
+                               command1="{serial_command1}"
+                               command2="{serial_command2}"
+                               command3="{serial_command3}"
                                Zone_status="{zone_status}"
                                Is_defence="{is_defence}"
                                Is_attack="{is_attack}"
@@ -34,7 +38,7 @@
           <ReactiveSequence>
             <ZonePatrolCondition Zone_status="{zone_status}"/>
             <Sequence>
-              <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/patrol.csv"
+              <LoadWaypoints waypoint_file="/home/ysl/CSV/patrol.csv"
                              frame_id="map"
                              waypoints="{waypoints}"
                              wait_times="{wait_times}"
@@ -54,7 +58,7 @@
                     <WaitUntilReached goal_pose="{current_goal}"
                                       tolerance="0.5"/>
                   </ReactiveSequence>
-                  <WaitDuration duration_sec="5.0"/>
+                  <WaitDuration duration_sec="{wait_sec}"/>
                   <NextWaypoint wp_idx="{wp_idx}"
                                 total_waypoints="{total_wp}"/>
                 </Sequence>
@@ -62,7 +66,7 @@
             </Sequence>
           </ReactiveSequence>
           <Sequence>
-            <LoadWaypoints waypoint_file="/home/cod-sentry/dyx_ws/cod-sentry/src/cod_bringup/wps/preload_patrol.csv"
+            <LoadWaypoints waypoint_file="/home/ysl/CSV/preload_patrol.csv"
                            frame_id="map"
                            waypoints="{waypoints}"
                            wait_times="{wait_times}"
@@ -82,7 +86,7 @@
                   <WaitUntilReached goal_pose="{current_goal}"
                                     tolerance="0.5"/>
                 </ReactiveSequence>
-                <WaitDuration duration_sec="5.0"/>
+                <WaitDuration duration_sec="{wait_sec}"/>
                 <NextWaypoint wp_idx="{wp_idx}"
                               total_waypoints="{total_wp}"/>
               </Sequence>
@@ -143,6 +147,11 @@
     </Action>
     <Action ID="WriteToBlackboard"
             editable="true">
+      <output_port name="Data_valid"/>
+      <input_port name="send_enabled" type="bool" default="false"/>
+      <input_port name="command1" type="uint8" default="0"/>
+      <input_port name="command2" type="uint8" default="0"/>
+      <input_port name="command3" type="uint8" default="0"/>
       <output_port name="Hp"/>
       <output_port name="Zone_status"/>
       <output_port name="Is_defence"/>

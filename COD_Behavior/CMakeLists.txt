@@ -11,6 +11,8 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 find_package(nav2_msgs REQUIRED)
@@ -29,6 +31,8 @@ add_executable(test_3 test/test_LowHp.cpp)
 add_executable(test_4 test/test_Recover.cpp)
 
 ament_target_dependencies(tree_1
+        ament_index_cpp
+        std_msgs
         rclcpp
         nav2_msgs
         example_interfaces
@@ -73,6 +77,7 @@ install(TARGETS tree_1
 
 install(DIRECTORY
         launch
+        cod_bt
         DESTINATION share/${PROJECT_NAME}
 )
 ament_package()

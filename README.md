@@ -39,6 +39,30 @@ git clone https://gitee.com/codnavgation/cod_-rm2026_-behavior-tree.git
 
 ## 编译
 
+### Ubuntu 24.04 / ROS 2 Jazzy
+
+已有 Humble 编译产物时，使用独立目录，避免混用旧消息类型和动态库。在新终端执行：
+
+```bash
+cd ~/cod_-rm2026_-behavior-tree
+source /opt/ros/jazzy/setup.bash
+CMAKE_BUILD_PARALLEL_LEVEL=2 colcon --log-base log_jazzy build \
+  --base-paths BehaviorTree.ROS2 COD_Behavior COD_Serial rm_interfaces \
+  --build-base build_jazzy --install-base install_jazzy \
+  --symlink-install --executor sequential \
+  --cmake-args -DCMAKE_BUILD_TYPE=Release \
+  '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG' -DBUILD_TESTING=OFF
+source install_jazzy/setup.bash
+```
+
+每次打开新终端后，运行此项目需要先加载 `install_jazzy/setup.bash`。不要加载旧的 `install/setup.bash`。
+
+主决策程序会优先使用工作目录中存在的 `cod_bt_path`；找不到相对路径时，从已安装的 `cod_behavior` 包中寻找。项目的行为树 XML 和 launch 配置都会安装到包的 share 目录。
+
+`cod_front.launch.py` 当前按本地配置只启动行为树节点；实际运行仍需提供 Nav2、TF 和裁判系统数据。其他 launch 文件可能启动串口节点，连接硬件前应先核对串口与话题配置。XML 中的 CSV 航点仍使用原配置路径，迁移到其他机器时需同步调整。
+
+### 通用工作空间编译
+
 ```bash
 cd ~/ros2_ws
 # 编译全部包

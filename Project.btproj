@@ -45,6 +45,11 @@
             <input_port name="tolerance"/>
         </Action>
         <Action ID="WriteToBlackboard" editable="true">
+            <output_port name="Data_valid"/>
+            <input_port name="send_enabled" type="bool" default="false"/>
+            <input_port name="command1" type="uint8" default="0"/>
+            <input_port name="command2" type="uint8" default="0"/>
+            <input_port name="command3" type="uint8" default="0"/>
             <output_port name="Hp"/>
             <output_port name="Zone_status"/>
             <output_port name="Is_defence"/>

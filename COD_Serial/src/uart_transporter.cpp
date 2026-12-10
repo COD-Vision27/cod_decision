@@ -145,6 +145,10 @@ bool UartTransporter::setParam(int speed, int flow_ctrl, int databits, int stopb
   return true;
 }
 
+UartTransporter::~UartTransporter() {
+  close();
+}
+
 bool UartTransporter::open() {
   if (is_open_) {
     return true;
@@ -158,6 +162,7 @@ bool UartTransporter::open() {
   std::cout << "Device opened with fd: " << fd_ << std::endl;
   if (!isatty(fd_)) {
     error_message_ = "Not a terminal device";
+    close();
     return false; 
   }
   
@@ -166,7 +171,7 @@ bool UartTransporter::open() {
 
     error_message_ = "fcntl failed";
     std::cout<<"无法恢复串口为阻塞状态"<<std::endl;
-   
+    close();
     return false;
   }
   
@@ -179,20 +184,17 @@ bool UartTransporter::open() {
   // 设置串口数据帧格式
   if (!setParam(speed_, flow_ctrl_, databits_, stopbits_, parity_)) {
     std::cout<<"设置串口数据错误"<<std::endl;
+    close();
     return false;
   }
   is_open_ = true;
-  std::cout<<"asdfasldfkj"<<std::endl;
   return true;
 }
 
-void UartTransporter::
-
-close() {
-  if (!is_open_) {
-    return;
+void UartTransporter::close() {
+  if (fd_ >= 0) {
+    ::close(fd_);
   }
-  ::close(fd_);
   fd_ = -1;
   is_open_ = false;
 }

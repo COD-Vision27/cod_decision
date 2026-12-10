@@ -1,5 +1,8 @@
 #pragma once
 #include "include.h"
+#include <stdexcept>
+#include <cstdint>
+#include <rm_interfaces/msg/serial_command.hpp>
 #include "behaviortree_ros2/bt_topic_pub_node.hpp"
 
 /**
@@ -23,7 +26,7 @@ public:
     static BT::PortsList providedPorts() {
         return providedBasicPorts({
             BT::InputPort<geometry_msgs::msg::PoseStamped>("goal_pose", "导航目标位置"),
-            BT::InputPort<std::string>("frame_id", "map", "坐标系ID，默认为map"),
+            BT::InputPort<std::string>("frame_id", "map", "坐标系ID,默认为map"),
             BT::InputPort<unsigned>("min_pub_interval_ms")
 
         });
@@ -383,11 +386,20 @@ public:
                       const std::shared_ptr<rclcpp::Node> &global_node)
         : BT::SyncActionNode(name, config),
           global_node_(global_node) {
-        global_node_ = rclcpp::Node::make_shared("WriteToBlackboard");
+        if (!global_node_->has_parameter("serial_data_timeout_sec")) {
+            global_node_->declare_parameter<double>("serial_data_timeout_sec", 1.0);
+        }
+        serial_data_timeout_sec_ =
+            global_node_->get_parameter("serial_data_timeout_sec").as_double();
+        if (!std::isfinite(serial_data_timeout_sec_) || serial_data_timeout_sec_ <= 0.0) {
+            throw std::invalid_argument("serial_data_timeout_sec must be finite and positive");
+        }
         sub_ = global_node_->create_subscription<rm_interfaces::msg::SerialReceiveData>(
             "/SerialReceiveData", 10,
             std::bind(&WriteToBlackboard::callback, this, std::placeholders::_1));
         is_ReadInterface_ = false;
+        command_pub_ = global_node_->create_publisher<rm_interfaces::msg::SerialCommand>(
+            "/SerialCommand", rclcpp::QoS(1));
     }
 
 
@@ -399,6 +411,11 @@ public:
             BT::OutputPort<bool>("Is_attack"),
             BT::OutputPort<bool>("Self_status"),
             BT::OutputPort<bool>("Is_recover"),
+            BT::OutputPort<bool>("Data_valid"),
+            BT::InputPort<bool>("send_enabled", false, "是否发布下位机命令"),
+            BT::InputPort<uint8_t>("command1", uint8_t{0}, "下位机命令整数 1，范围 0～255"),
+            BT::InputPort<uint8_t>("command2", uint8_t{0}, "下位机命令整数 2，范围 0～255"),
+            BT::InputPort<uint8_t>("command3", uint8_t{0}, "下位机命令整数 3，范围 0～255"),
         };
     }
 
@@ -411,9 +428,17 @@ public:
 	bool is_recover = false;
 
     BT::NodeStatus tick() override {
-        // 处理回调
-        rclcpp::spin_some(global_node_); //只处理当前队列中的回s后就返回
-        if (!is_ReadInterface_)
+        // 公共 ROS 节点由主循环处理回调，这里只判断缓存数据是否仍然有效。
+        // 发送和接收互相独立：不能等下位机先发有效帧，才允许上位机发命令。
+        if (!publishCommand()) {
+            return BT::NodeStatus::FAILURE;
+        }
+        const bool data_valid = is_ReadInterface_ &&
+            std::chrono::duration<double>(
+                std::chrono::steady_clock::now() - last_receive_time_).count() <=
+                serial_data_timeout_sec_;
+        setOutput("Data_valid", data_valid);
+        if (!data_valid)
             return BT::NodeStatus::FAILURE;
 
         //写入黑板
@@ -440,6 +465,7 @@ public:
         self_status = msg->judge_system_data.self_status;
         is_recover = msg->judge_system_data.is_recover;
 
+        last_receive_time_ = std::chrono::steady_clock::now();
         is_ReadInterface_ = true;
         RCLCPP_INFO(global_node_->get_logger(), "Callback hp = %f", hp);
     }
@@ -448,6 +474,34 @@ private:
     std::shared_ptr<rclcpp::Node> global_node_;
     rclcpp::Subscription<rm_interfaces::msg::SerialReceiveData>::SharedPtr sub_;
     bool is_ReadInterface_;
+    std::chrono::steady_clock::time_point last_receive_time_{};
+    double serial_data_timeout_sec_{1.0};
+    rclcpp::Publisher<rm_interfaces::msg::SerialCommand>::SharedPtr command_pub_;
+
+    bool publishCommand() {
+        const auto enabled = getInput<bool>("send_enabled");
+        if (!enabled) {
+            RCLCPP_ERROR(global_node_->get_logger(), "读取 send_enabled 失败: %s",
+                         enabled.error().c_str());
+            return false;
+        }
+        if (!enabled.value()) {
+            return true;
+        }
+        const auto command1 = getInput<uint8_t>("command1");
+        const auto command2 = getInput<uint8_t>("command2");
+        const auto command3 = getInput<uint8_t>("command3");
+        if (!command1 || !command2 || !command3) {
+            RCLCPP_ERROR(global_node_->get_logger(), "读取 command1/2/3 输入端口失败，不发布命令");
+            return false;
+        }
+        rm_interfaces::msg::SerialCommand msg;
+        msg.command1 = command1.value();
+        msg.command2 = command2.value();
+        msg.command3 = command3.value();
+        command_pub_->publish(msg);
+        return true;
+    }
 };
 
 // ======================== PubNav2Goal 巡逻方案节点 ========================
@@ -528,7 +582,6 @@ public:
 
         const auto &waypoints = wp_res.value();
         int idx = idx_res.value();
-        std::cout << "GetCurrentWaypoint: 当前航点索引 idx=" << idx <<"..........................."<< std::endl;
 
         if (waypoints.empty() || idx < 0 || idx >= static_cast<int>(waypoints.size())) {
             RCLCPP_ERROR(rclcpp::get_logger("GetCurrentWaypoint"),

@@ -20,18 +20,17 @@
 #include "nav2_msgs/action/follow_waypoints.hpp"
 #include <fstream>
 #include <sstream>
+#include <cmath>
 
-#include <../../BehaviorTree.ROS2/behaviortree_ros2/include/behaviortree_ros2/bt_action_node.hpp>
+#include <behaviortree_ros2/bt_action_node.hpp>
 //读取自定义的航点函数
-geometry_msgs::msg::PoseStamped
-loadPoseStamped(
+geometry_msgs::msg::PoseStamped loadPoseStamped(
     const rclcpp::Node::SharedPtr &node,
     const std::string &prefix) {
     geometry_msgs::msg::PoseStamped pose;
 
     pose.header.frame_id =
             node->get_parameter(prefix + ".frame_id").as_string();
-
     pose.pose.position.x =
             node->get_parameter(prefix + ".position.x").as_double();
     pose.pose.position.y =
@@ -90,14 +89,17 @@ inline bool loadWaypointsFromCSV(
                         pose.pose.orientation.z = std::stod(tokens[6]);
                         pose.pose.orientation.w = std::stod(tokens[7]);
 
-                        waypoints.push_back(pose);
-
-                        // 第 9 列 (index 9) 为 wait_sec，可选
-                        if (wait_times) {
-                                double wt = 0.0;
-                                if (tokens.size() > 9 && !tokens[9].empty()) {
-                                        wt = std::stod(tokens[9]);
+                        // 第 10 列（index 9）为 wait_sec，缺省为 0。
+                        double wt = 0.0;
+                        if (wait_times && tokens.size() > 9 && !tokens[9].empty()) {
+                                wt = std::stod(tokens[9]);
+                                if (!std::isfinite(wt) || wt < 0.0) {
+                                        continue;
                                 }
+                        }
+                        // 整行解析成功后再写入，保持航点与等待时间一一对应。
+                        waypoints.push_back(pose);
+                        if (wait_times) {
                                 wait_times->push_back(wt);
                         }
                 } catch (const std::exception &) {

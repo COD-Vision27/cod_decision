@@ -3,3 +3,6 @@ cmake-build-debug
 log
 install
 .idea
+build_jazzy/
+install_jazzy/
+log_jazzy/
