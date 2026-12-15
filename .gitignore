@@ -6,3 +6,4 @@ install
 build_jazzy/
 install_jazzy/
 log_jazzy/
+__pycache__/

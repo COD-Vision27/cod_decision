@@ -20,6 +20,7 @@ find_package(example_interfaces REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rm_interfaces REQUIRED)
+find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(behaviortree_ros2 REQUIRED)
@@ -40,40 +41,24 @@ ament_target_dependencies(tree_1
         geometry_msgs
         behaviortree_cpp
         rm_interfaces
+        tf2
         tf2_geometry_msgs
         tf2_ros
         behaviortree_ros2
 )
 
-ament_target_dependencies(test_1
-        rclcpp
-        rm_interfaces
-)
-ament_target_dependencies(test_2
-        rclcpp
-        rm_interfaces
-)
-ament_target_dependencies(test_3
-        rclcpp
-        rm_interfaces
-)
-ament_target_dependencies(test_4
-        rclcpp
-        rm_interfaces
-)
+set(serial_test_targets test_1 test_2 test_3 test_4)
+foreach(target IN LISTS serial_test_targets)
+  ament_target_dependencies(${target} rclcpp rm_interfaces)
+endforeach()
 
 include_directories(
         include
 )
 
-install(TARGETS tree_1
-        test_1
-        test_2
-        test_3
-        test_4
+install(TARGETS tree_1 ${serial_test_targets}
         DESTINATION lib/${PROJECT_NAME}
 )
-
 
 install(DIRECTORY
         launch

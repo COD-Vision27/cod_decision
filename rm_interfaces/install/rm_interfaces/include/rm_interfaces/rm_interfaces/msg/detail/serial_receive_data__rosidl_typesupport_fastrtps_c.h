@@ -1,1 +1,0 @@
-/home/ysl/ros2_ws/rm_interfaces/build/rm_interfaces/rosidl_typesupport_fastrtps_c/rm_interfaces/msg/detail/serial_receive_data__rosidl_typesupport_fastrtps_c.h

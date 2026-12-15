@@ -115,7 +115,7 @@ CSV 文件可通过 `waypoint_editor` 工具录制后手动添加 `wait_sec` 列
 
 ### 2. 修改行为树 XML
 
-在 `singlenav_tree.xml` 中的可配置参数：
+可在 [singlenav_attack_front_tree.xml](../cod_bt/singlenav_attack_front_tree.xml) 中查看下列参数。
 
 ```xml
 <LoadWaypoints waypoint_file="/path/to/patrol.csv"

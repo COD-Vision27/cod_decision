@@ -1,8 +1,0 @@
-msg/JudgeSystemData.idl
-msg/JudgeSystemData.msg
-msg/Point2d.idl
-msg/Point2d.msg
-msg/SerialReceiveData.idl
-msg/SerialReceiveData.msg
-srv/SetMode.idl
-srv/SetMode.srv

@@ -1,1 +1,0 @@
-ament_cmake_symlink_install_targets("TARGET_FILES" "/home/ysl/ros2_ws/rm_interfaces/build/rm_interfaces/rosidl_generator_py/rm_interfaces/rm_interfaces_s__rosidl_typesupport_introspection_c.so" "TARGETS" "rm_interfaces_s__rosidl_typesupport_introspection_c" "DESTINATION" "lib/python3.12/site-packages/rm_interfaces")

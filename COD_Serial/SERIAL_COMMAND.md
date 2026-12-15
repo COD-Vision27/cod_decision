@@ -2,7 +2,7 @@
 
 数据流：行为树黑板 → `WriteToBlackboard` 输入端口 → `/SerialCommand` 话题 → `cod_serial` 订阅回调 → 串口字节帧。
 
-`rm_interfaces/msg/SerialCommand.msg` 是消息格式定义，不是存放运行时消息的文件。生成的 C++ 消息类型为 `rm_interfaces::msg::SerialCommand`，字段为 `command1`、`command2`、`command3`，均为 `uint8`，范围为 0～255。已有 `SerialSendData.msg` 保留，未修改、未加入构建。
+[SerialCommand.msg](../rm_interfaces/msg/SerialCommand.msg) 定义了三个 `uint8` 字段 `command1`、`command2` 和 `command3`，取值范围均为 0～255。生成的 C++ 消息类型为 `rm_interfaces::msg::SerialCommand`。
 
 ## 下位机协议
 
@@ -59,7 +59,9 @@ AA 55 01 02 03 05
 
 发布发生在接收数据有效性判断之前，因此下位机尚未发回数据也可以发送。`WriteToBlackboard` 的返回状态继续反映接收数据是否有效；发送操作成功不代表这个节点必定返回 `SUCCESS`。发送开关设为 false 只停止后续发布，不会自动发送停车命令、清空已排队消息或取消下位机此前动作。
 
-串口接收增加非阻塞设置和 `FIONREAD` 检查，未收齐原有 26 字节帧时暂不读取，避免没有输入时阻塞发送回调。原有上行协议保持不变；原接收器仍不具备任意杂字节下的可靠重同步能力。发送处理短写、`EINTR`、`EAGAIN`，单帧等待上限 100ms，失败后记录错误并关闭串口，后续回调可重开。
+[当前接收代码](src/cod_serial.cpp) 通过 `FIONREAD` 检查可读数据量。少于 `sizeof(package)`（当前为 44 字节）时暂不读取。这个数值描述上位机代码的读取条件，实机协议仍需与下位机核对。接收器在混入杂字节后可能无法可靠地重新同步。
+
+发送端处理短写、`EINTR` 和 `EAGAIN`。单帧等待上限为 100 ms，失败后记录错误并关闭串口，后续回调可重开。
 
 ## 编译和试用
 
@@ -77,21 +79,7 @@ source install/setup.bash
 ros2 run cod_serial cod_serial --ros-args -p serial_port:=/dev/ttyACM0 -p baud_rate:=115200
 ```
 
-终端二先加载同一个工作空间环境，再运行不启动导航的示例树：
-
-```bash
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
-ros2 run cod_behavior tree_1 --ros-args \
-  --params-file COD_Behavior/launch/cod_pose.yaml \
-  -p cod_bt_path:=COD_Behavior/cod_bt/serial_command_demo.xml \
-  -p serial_send_enabled:=true \
-  -p serial_command1:=1 -p serial_command2:=2 -p serial_command3:=3
-```
-
-该示例通过 `ForceSuccess` 包装黑板节点，便于在没有上行有效帧时独立观察发送；未更改已有决策树的接收有效性门控。
-
-也可不运行行为树，在另一个已加载环境的终端直接测试串口订阅端：
+独立的串口示例树已移除。仅测试串口订阅端时，可在另一个加载了同一工作空间环境的终端直接发布消息，无需启动行为树。
 
 ```bash
 ros2 topic pub --once /SerialCommand rm_interfaces/msg/SerialCommand \
@@ -104,7 +92,7 @@ ros2 topic pub --once /SerialCommand rm_interfaces/msg/SerialCommand \
 ## 从旧版 15 字节切换
 
 本版本下行帧为 6 字节。电脑和下位机必须同时切换；下位机仍按 15 字节收包时不能解析新版。
-每个值只有 1 字节，不涉及多字节端序。下位机到电脑的状态上行仍是原 26 字节格式，没有随下行改变。
+每个值只有 1 字节，不涉及多字节端序。状态上行的读取条件见前文的串口接收说明。
 ROS2 消息类型也由 int32 改为 uint8，需要重新编译三个包并重启相关发布者、订阅者，各终端重新加载 install/setup.bash。
 
 行为树动作运行中修改黑板的写法：

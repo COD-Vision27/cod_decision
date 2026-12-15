@@ -25,10 +25,6 @@
             <inout_port name="wp_idx"/>
             <input_port name="total_waypoints"/>
         </Action>
-        <Action ID="OffensiveCondition" editable="true">
-            <input_port name="Zone_status" type="bool"/>
-            <input_port name="Self_stattus" type="bool"/>
-        </Action>
         <Action ID="PubNav2Goal" editable="true">
             <input_port name="goal_pose"/>
             <input_port name="frame_id"/>
@@ -46,6 +42,8 @@
         </Action>
         <Action ID="WriteToBlackboard" editable="true">
             <output_port name="Data_valid"/>
+            <output_port name="Map_yaw_rad" type="double"/>
+            <output_port name="Map_yaw_valid" type="bool"/>
             <input_port name="send_enabled" type="bool" default="false"/>
             <input_port name="command1" type="uint8" default="0"/>
             <input_port name="command2" type="uint8" default="0"/>

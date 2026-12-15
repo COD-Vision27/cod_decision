@@ -59,7 +59,7 @@ source install_jazzy/setup.bash
 
 主决策程序会优先使用工作目录中存在的 `cod_bt_path`；找不到相对路径时，从已安装的 `cod_behavior` 包中寻找。项目的行为树 XML 和 launch 配置都会安装到包的 share 目录。
 
-`cod_front.launch.py` 当前按本地配置只启动行为树节点；实际运行仍需提供 Nav2、TF 和裁判系统数据。其他 launch 文件可能启动串口节点，连接硬件前应先核对串口与话题配置。XML 中的 CSV 航点仍使用原配置路径，迁移到其他机器时需同步调整。
+`cod_front.launch.py` 和 `test.launch.py` 都只启动行为树节点。Nav2、TF 和裁判系统数据需由外部提供。XML 中的 CSV 航点仍使用原配置路径，迁移到其他机器时需同步调整。
 
 ### 通用工作空间编译
 
@@ -98,11 +98,11 @@ ros2 launch nav2_bringup bringup_launch.py
 ```bash
 source install/setup.bash
 
-# 主决策模式（行为树 + 串口通信）也是单点导航模式
-ros2 launch cod_behavior cod.launch.py
+# 使用 cod_pose_front.yaml
+ros2 launch cod_behavior cod_front.launch.py
 
-# 多点导航模式（行为树 + 串口通信）
-ros2 launch cod_behavior multiplenav.launch.py
+# 或者使用 test_pose.yaml
+ros2 launch cod_behavior test.launch.py
 ```
 
 ### 单独运行节点
@@ -123,12 +123,12 @@ ros2 run cod_behavior test_1
 
 ### 导航点位配置
 
-编辑 `COD_Behavior/launch/cod_pose.yaml` 设置各策略导航点：
+根据启动入口，编辑 [cod_pose_front.yaml](COD_Behavior/launch/cod_pose_front.yaml) 或 [test_pose.yaml](COD_Behavior/launch/test_pose.yaml) 中的 `nav_pose`。以下为配置示例。
 
 ```yaml
 cod_behavior:
   ros__parameters:
-    cod_bt_path: "COD_Behavior/cod_bt/cod_tree.xml"  # 行为树文件路径
+    cod_bt_path: "COD_Behavior/cod_bt/singlenav_attack_front_tree.xml"  # 行为树文件路径
     nav_pose:
       home:                    #补给区位置坐标
         frame_id: "map"
@@ -142,7 +142,7 @@ cod_behavior:
 
 ### 多点导航航点文件
 
-航点文件为 CSV 格式，位于 `COD_Behavior/launch/` 下：
+运行时读取的 CSV 路径由行为树 XML 中的 `waypoint_file` 指定。仓库中的 [main.csv](COD_Behavior/launch/main.csv) 和 [home.csv](COD_Behavior/launch/home.csv) 可供查看文件格式。迁移到其他机器时，请核对 XML 引用的绝对路径。
 
 ```csv
 id,pose_x,pose_y,pose_z,rot_x,rot_y,rot_z,rot_w,command,
@@ -152,7 +152,9 @@ id,pose_x,pose_y,pose_z,rot_x,rot_y,rot_z,rot_w,command,
 
 ### 行为树 XML
 
-行为树定义文件位于 `COD_Behavior/cod_bt/`，可使用 Groot2 编辑器打开 `Project.btproj` 进行可视化编辑。
+两个启动入口的 `cod_bt_path` 都指向 [singlenav_attack_front_tree.xml](COD_Behavior/cod_bt/singlenav_attack_front_tree.xml)。用 Groot2 查看实际运行的树时，请打开这份 XML。目录中的 [test.xml](COD_Behavior/cod_bt/test.xml) 是单独保留的另一棵树。
+
+仓库保留了两个旧版 Groot2 工程。`Project.btproj` 引用的 `singlenav_attack_tree.xml` 和 `COD_Behavior/cod_bt/cod_bt.btproj` 引用的 `t1.xml` 在当前版本中均不存在。
 
 ## 部署
 

@@ -6,6 +6,7 @@
 #include "cod_behavior/condition.h"
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <filesystem>
+#include <functional>
 #include <cstdint>
 #include <limits>
 
@@ -23,84 +24,28 @@ int main(int argc, char **argv) {
     // 创建行为树工厂
     BT::BehaviorTreeFactory factory;
 
-    // 配置 RosNodeParams
-    BT::RosNodeParams params;
-    params.nh = global_node_;
-    params.default_port_value = "/navigate_to_pose";
-    params.server_timeout = std::chrono::milliseconds(5000);
-    params.wait_for_server_timeout = std::chrono::milliseconds(10000);
-
-    
-    // FollowWaypoints 使用独立的 RosNodeParams，action name 不同
-    BT::RosNodeParams follow_wp_params;
-    follow_wp_params.nh = global_node_;
-    follow_wp_params.default_port_value = "/follow_waypoints";
+    BT::RosNodeParams follow_wp_params(global_node_, "/follow_waypoints");
     follow_wp_params.server_timeout = std::chrono::milliseconds(5000);
     follow_wp_params.wait_for_server_timeout = std::chrono::milliseconds(10000);
 
-    // NavigateThroughPoses 穿越导航
-    BT::RosNodeParams nav_through_params;
-    nav_through_params.nh = global_node_;
-    nav_through_params.default_port_value = "/navigate_through_poses";
+    BT::RosNodeParams nav_through_params(global_node_, "/navigate_through_poses");
     nav_through_params.server_timeout = std::chrono::milliseconds(5000);
     nav_through_params.wait_for_server_timeout = std::chrono::milliseconds(10000);
 
-    // PubNav2Goal 使用话题发布导航目标点
-    BT::RosNodeParams pub_goal_params;
-    pub_goal_params.nh = global_node_;
-    pub_goal_params.default_port_value = "/goal_pose";  // Nav2 默认目标点话题
+    BT::RosNodeParams pub_goal_params(global_node_, "/goal_pose");
 
-    // 注册自定义节点
-    factory.registerBuilder<SendNav2Goal>(
-        "SendNav2Goal",
-        [&](const std::string &name, const BT::NodeConfig &config) {
-            return std::make_unique<SendNav2Goal>(name, config, params);
-        }
-    );
-
-    factory.registerBuilder<FollowWaypointsAction>(
-    "FollowWaypointsAction",
-    [&](const std::string &name, const BT::NodeConfig &config) {
-        return std::make_unique<FollowWaypointsAction>(name, config, follow_wp_params);
-    }
-    );
-
-    factory.registerBuilder<NavigateThroughPosesAction>(
-        "NavigateThroughPosesAction",
-        [&](const std::string &name, const BT::NodeConfig &config) {
-            return std::make_unique<NavigateThroughPosesAction>(name, config, nav_through_params);
-        }
-    );
-
-    
-
-    factory.registerBuilder<PubNav2Goal>(
-        "PubNav2Goal",
-        [&](const std::string &name, const BT::NodeConfig &config) {
-            return std::make_unique<PubNav2Goal>(name, config, pub_goal_params);
-        }
-    );
-
-    factory.registerBuilder<WriteToBlackboard>(
-        "WriteToBlackboard",
-        [&](const std::string &name, const BT::NodeConfig &config) {
-            return std::make_unique<WriteToBlackboard>(name, config, global_node_);
-        }
-    );
-
-    factory.registerBuilder<WaitUntilReached>(
-        "WaitUntilReached",
-        [&](const std::string &name, const BT::NodeConfig &config) {
-            return std::make_unique<WaitUntilReached>(name, config, global_node_);
-        }
-    );
+    // 注册时按引用传递构造参数，行为树在这些局部变量销毁前使用它们。
+    factory.registerNodeType<FollowWaypointsAction>(
+        "FollowWaypointsAction", std::ref(follow_wp_params));
+    factory.registerNodeType<NavigateThroughPosesAction>(
+        "NavigateThroughPosesAction", std::ref(nav_through_params));
+    factory.registerNodeType<PubNav2Goal>("PubNav2Goal", std::ref(pub_goal_params));
+    factory.registerNodeType<WriteToBlackboard>("WriteToBlackboard", std::ref(global_node_));
+    factory.registerNodeType<WaitUntilReached>("WaitUntilReached", std::ref(global_node_));
 
     factory.registerNodeType<HpCondition>("HpCondition");
     factory.registerNodeType<ZsCondition>("ZsCondition");
     factory.registerNodeType<StayHome>("StayHome");
-    factory.registerNodeType<DefencePatrolConditioin>("DefencePatrolConditioin");
-    factory.registerNodeType<AttackPatrolCondition>("AttackPatrolCondition");
-    factory.registerNodeType<OffensiveCondition>("OffensiveCondition");
     factory.registerNodeType<ZonePatrolCondition>("ZonePatrolCondition");
 
     // PubNav2Goal 巡逻方案节点
@@ -108,13 +53,12 @@ int main(int argc, char **argv) {
     factory.registerNodeType<GetCurrentWaypoint>("GetCurrentWaypoint");
     factory.registerNodeType<NextWaypoint>("NextWaypoint");
     factory.registerNodeType<WaitDuration>("WaitDuration");
-    
-
 
     try {
-        const std::string cod_bt = global_node_->get_parameter("cod_bt_path").as_string();
-        
-        std::filesystem::path tree_path(cod_bt);   //将字符串包装为路径对象
+        const std::string cod_bt =
+            global_node_->get_parameter("cod_bt_path").as_string();
+
+        std::filesystem::path tree_path(cod_bt);  // 将字符串转换为路径对象
         if (tree_path.is_relative() && !std::filesystem::exists(tree_path)) {
             auto package_path = tree_path.lexically_normal();
             if (!package_path.empty() && *package_path.begin() == "COD_Behavior") {
@@ -126,10 +70,9 @@ int main(int argc, char **argv) {
 
         auto blackboard = BT::Blackboard::create();
 
-        // 初始化黑板数据   
+        // 初始化黑板数据
         auto maingoal = loadPoseStamped(global_node_, "nav_pose.main");
         auto homegoal = loadPoseStamped(global_node_, "nav_pose.home");
-
 
         blackboard->set<geometry_msgs::msg::PoseStamped>("main_position", maingoal);
         blackboard->set<geometry_msgs::msg::PoseStamped>("home_position", homegoal);
@@ -143,12 +86,15 @@ int main(int argc, char **argv) {
         blackboard->set<int>("wp_idx", 0);
         blackboard->set<double>("wait_sec", 0.0);
         blackboard->set<bool>("serial_data_valid", false);
+        blackboard->set<double>("map_yaw_rad", 0.0);
+        blackboard->set<bool>("map_yaw_valid", false);
 
         // ROS 参数只用于启动时初始化；运行中行为树可以继续修改这些黑板键。
         if (!global_node_->has_parameter("serial_send_enabled")) {
             global_node_->declare_parameter<bool>("serial_send_enabled", false);
         }
-        blackboard->set<bool>("serial_send_enabled",
+        blackboard->set<bool>(
+            "serial_send_enabled",
             global_node_->get_parameter("serial_send_enabled").as_bool());
         for (const char *key : {"serial_command1", "serial_command2", "serial_command3"}) {
             if (!global_node_->has_parameter(key)) {
@@ -163,8 +109,6 @@ int main(int argc, char **argv) {
 
         auto tree = factory.createTreeFromFile(tree_path.string(), blackboard);
 
-
-        
         BT::Groot2Publisher publisher(tree, 5555);
 
         // ========== 核心：单线程主循环（同时处理 ROS 回调 + 行为树） ==========

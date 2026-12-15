@@ -3,10 +3,11 @@
 #include <stdexcept>
 #include <cstdint>
 #include <rm_interfaces/msg/serial_command.hpp>
+#include <tf2/utils.hpp>
 #include "behaviortree_ros2/bt_topic_pub_node.hpp"
 
 /**
- * @brief 通过话题发布Nav2目标点的行为树节点
+ * @brief 通过话题发布 Nav2 目标点的行为树节点
  *
  * 该节点通过发布 geometry_msgs::msg::PoseStamped 消息到指定话题来设置导航目标。
  * 默认话题为 /goal_pose，这是 Nav2 的标准目标点输入话题。
@@ -26,11 +27,10 @@ public:
     static BT::PortsList providedPorts() {
         return providedBasicPorts({
             BT::InputPort<geometry_msgs::msg::PoseStamped>("goal_pose", "导航目标位置"),
-            BT::InputPort<std::string>("frame_id", "map", "坐标系ID,默认为map"),
-            BT::InputPort<unsigned>("min_pub_interval_ms")
-
+            BT::InputPort<std::string>("frame_id", "map", "坐标系ID,默认为map")
         });
     }
+
     // 设置要发布的消息
     bool setMessage(geometry_msgs::msg::PoseStamped &msg) override {
         // 从输入端口获取目标位置
@@ -60,128 +60,6 @@ public:
             msg.header.frame_id.c_str());
 
         return true;
-    }
-};
-
-class SendNav2Goal : public BT::RosActionNode<nav2_msgs::action::NavigateToPose> {
-public:
-    // 构造函数：初始化节点名称、配置和ROS2参数
-    SendNav2Goal(
-        const std::string &name,
-        const BT::NodeConfiguration &conf,
-        const BT::RosNodeParams &params)
-        : RosActionNode<nav2_msgs::action::NavigateToPose>(name, conf, params) // 调用基类构造函数
-    {
-        // 构造函数体，可以在这里进行额外的初始化
-    }
-
-    // 定义节点需要的输入端口
-    static BT::PortsList providedPorts() {
-        return {
-            // 输入端口：目标位置，类型为geometry_msgs::msg::PoseStamped
-            BT::InputPort<geometry_msgs::msg::PoseStamped>("goal_pose", "导航目标位置")
-        };
-    }
-
-    // 设置导航目标：从输入端口获取目标位置并设置到action goal中
-    bool setGoal(Goal &goal) override {
-        // 从输入端口"goal_pose"获取目标位置
-        auto res = getInput<geometry_msgs::msg::PoseStamped>("goal_pose");
-        if (!res) {
-            // 如果获取失败，抛出运行时错误
-            throw BT::RuntimeError("读取端口[goal_pose]时出错:", res.error());
-        }
-
-        // 将获取到的位姿赋值给goal的pose字段
-        goal.pose = *res;
-        // 设置时间戳为当前时间
-        goal.pose.header.stamp = rclcpp::Clock().now();
-
-        // 格式化输出目标位置信息（调试用）
-        // clang-format off
-        std::cout << "Goal_pose: [ "
-            << std::fixed << std::setprecision(1)  // 设置输出精度
-            << goal.pose.pose.position.x << ", "   // 输出x坐标
-            << goal.pose.pose.position.y << ", "   // 输出y坐标
-            << goal.pose.pose.position.z << ", " << " ]\n";  // 输出z坐标
-        // clang-format on
-
-        // 返回true表示成功设置目标
-        return true;
-    }
-
-    // 当节点被中断时调用
-     void onHalt() override {
-        RCLCPP_INFO(logger(), "SendGoalAction has been halted.");
-
-        // 行为树库的 RosActionNode 在 onHalt 中通常会尝试取消 Goal。
-        // 如果 Goal 句柄已失效（例如服务器重启或超时），这会抛出 UnknownGoalHandleError。
-        // 我们必须捕获这个异常以防止节点崩溃。
-
-        try {
-            // 调用基类的 onHalt 执行标准的取消流程
-            // 注意：在某些 behavior_tree_ros2 版本中，基类方法名为 onHalt
-            BT::RosActionNode<nav2_msgs::action::NavigateToPose>::onHalt();
-        }
-        catch (const rclcpp_action::exceptions::UnknownGoalHandleError & e) {
-            RCLCPP_WARN(logger(), "Ignored UnknownGoalHandleError during halt: %s", e.what());
-            // 忽略错误，继续执行清理逻辑
-        }
-        catch (const std::exception & e) {
-            RCLCPP_ERROR(logger(), "Exception caught during halt: %s", e.what());
-        }
-
-        // 如果需要额外的自定义清理逻辑，可以在这里添加
-        // 例如：重置某些局部标志位
-    }
-
-    // 当收到action结果时调用
-    BT::NodeStatus onResultReceived(const WrappedResult &wr) override {
-        // 根据action返回的结果码进行不同的处理
-        switch (wr.code) {
-            case rclcpp_action::ResultCode::SUCCEEDED:
-                // 导航成功完成
-                RCLCPP_INFO(logger(), "Success!!!");
-                return BT::NodeStatus::SUCCESS; // 返回成功状态
-
-            case rclcpp_action::ResultCode::ABORTED:
-                // 导航被中止（通常是由于严重错误）
-                RCLCPP_INFO(logger(), "Goal was aborted");
-                return BT::NodeStatus::FAILURE; // 返回失败状态
-
-            case rclcpp_action::ResultCode::CANCELED:
-                // 导航被取消（通常是被用户或系统取消）
-                RCLCPP_INFO(logger(), "Goal was canceled");
-                std::cout << "Goal was canceled" << '\n';
-                return BT::NodeStatus::FAILURE; // 返回失败状态
-
-            default:
-                // 未知的结果码
-                RCLCPP_INFO(logger(), "Unknown result code");
-                return BT::NodeStatus::FAILURE; // 返回失败状态
-        }
-    }
-
-    // 当收到action反馈时调用
-    BT::NodeStatus onFeedback(
-        const std::shared_ptr<const nav2_msgs::action::NavigateToPose::Feedback> feedback) override {
-        // 这里可以处理反馈信息，例如显示剩余距离
-        std::cout << "Distance remaining: " << feedback->distance_remaining << '\n';
-
-        // 可选：可以添加更多的反馈处理逻辑
-        // 例如检查进度、更新UI等
-
-        // 返回RUNNING状态表示动作仍在进行中
-        return BT::NodeStatus::RUNNING;
-    }
-
-    // 当action失败时调用（例如连接失败、超时等）
-    BT::NodeStatus onFailure(BT::ActionNodeErrorCode error) override {
-        // 记录错误信息，包括错误码
-        RCLCPP_ERROR(logger(), "SendGoalAction failed with error code: %d", error);
-
-        // 返回失败状态
-        return BT::NodeStatus::FAILURE;
     }
 };
 
@@ -221,11 +99,6 @@ public:
             return false;
         }
 
-        if (waypoints.empty()) {
-            RCLCPP_ERROR(logger(), "FollowWaypointsAction: 航点列表为空，取消发送 goal");
-            return false;
-        }
-
         // Ensure header frame_id and stamp for each waypoint
         rclcpp::Time now = rclcpp::Clock().now();
         for (auto &wp : waypoints) {
@@ -237,7 +110,7 @@ public:
         RCLCPP_INFO(logger(), "FollowWaypointsAction: 已加载 %lu 个航点，准备下发", static_cast<unsigned long>(waypoints.size()));
         for (size_t i = 0; i < waypoints.size(); ++i) {
             RCLCPP_INFO(logger(), "  航点[%lu]: [%.2f, %.2f]",
-            static_cast<unsigned long>(i), waypoints[i].pose.position.x, waypoints[i].pose.position.y);
+                        static_cast<unsigned long>(i), waypoints[i].pose.position.x, waypoints[i].pose.position.y);
         }
         return true;
     }
@@ -255,16 +128,16 @@ public:
                 std::string msg = oss.str();
                 RCLCPP_WARN(logger(), "%s", msg.c_str());
             }
-            /*for (const auto &wp : wr.result->missed_waypoints) {
-                std::ostringstream oss_idx;
-                oss_idx << "    未到达航点索引: " << wp.index;
-                std::string msg_idx = oss_idx.str();
-                RCLCPP_WARN(logger(), "%s", msg_idx.c_str());
-            }*/
-             // 根据需求，将未到达视为失败
-             return BT::NodeStatus::FAILURE;
-         }
 
+            // 存在未到达的航点时返回失败
+            return BT::NodeStatus::FAILURE;
+        }
+
+        /*
+         * 此处未检查 wr.code，以下两种情况都会返回成功
+         * - wr.result 为空指针
+         * - wr.result 有值且 missed_waypoints 为空
+         */
         RCLCPP_INFO(logger(), "  所有航点均已成功到达");
         return BT::NodeStatus::SUCCESS;
     }
@@ -322,11 +195,6 @@ public:
             return false;
         }
 
-        if (waypoints.empty()) {
-            RCLCPP_ERROR(logger(), "NavigateThroughPosesAction: 航点列表为空，取消发送 goal");
-            return false;
-        }
-
         // 设置每个航点的 frame_id 和时间戳
         rclcpp::Time now = rclcpp::Clock().now();
         for (auto &wp : waypoints) {
@@ -378,14 +246,16 @@ private:
     int total_waypoints_;
 };
 
-//通过接收的消息将有用的消息写入黑板实现共享
+// 缓存串口消息，tick 时将有效数据写入黑板
 class WriteToBlackboard : public BT::SyncActionNode {
 public:
     WriteToBlackboard(const std::string &name,
                       const BT::NodeConfiguration &config,
                       const std::shared_ptr<rclcpp::Node> &global_node)
         : BT::SyncActionNode(name, config),
-          global_node_(global_node) {
+          global_node_(global_node),
+          tf_buffer_(global_node_->get_clock()),
+          tf_listener_(tf_buffer_, global_node_, false) {
         if (!global_node_->has_parameter("serial_data_timeout_sec")) {
             global_node_->declare_parameter<double>("serial_data_timeout_sec", 1.0);
         }
@@ -412,6 +282,8 @@ public:
             BT::OutputPort<bool>("Self_status"),
             BT::OutputPort<bool>("Is_recover"),
             BT::OutputPort<bool>("Data_valid"),
+            BT::OutputPort<double>("Map_yaw_rad", "base_link 在 map 中的偏航角（弧度）"),
+            BT::OutputPort<bool>("Map_yaw_valid", "本次偏航角是否有效"),
             BT::InputPort<bool>("send_enabled", false, "是否发布下位机命令"),
             BT::InputPort<uint8_t>("command1", uint8_t{0}, "下位机命令整数 1，范围 0～255"),
             BT::InputPort<uint8_t>("command2", uint8_t{0}, "下位机命令整数 2，范围 0～255"),
@@ -419,16 +291,18 @@ public:
         };
     }
 
-    //设置参数
+    // 串口消息回调更新的状态
     float hp = 400;
     bool zone_status = false;
     bool is_defence = false;
     bool is_attack = false;
-	bool self_status = false;
-	bool is_recover = false;
+    bool self_status = false;
+    bool is_recover = false;
 
     BT::NodeStatus tick() override {
-        // 公共 ROS 节点由主循环处理回调，这里只判断缓存数据是否仍然有效。
+        // 主循环的 spin_some 同时处理 TF 和串口回调，两路数据独立判断有效性。
+        setOutput("Map_yaw_valid", updateMapYaw());
+
         // 发送和接收互相独立：不能等下位机先发有效帧，才允许上位机发命令。
         if (!publishCommand()) {
             return BT::NodeStatus::FAILURE;
@@ -441,7 +315,7 @@ public:
         if (!data_valid)
             return BT::NodeStatus::FAILURE;
 
-        //写入黑板
+        // 写入黑板
         setOutput("Hp", hp);
         setOutput("Zone_status", zone_status);
         setOutput("Is_defence", is_defence);
@@ -472,11 +346,31 @@ public:
 
 private:
     std::shared_ptr<rclcpp::Node> global_node_;
+    tf2_ros::Buffer tf_buffer_;
+    tf2_ros::TransformListener tf_listener_;
     rclcpp::Subscription<rm_interfaces::msg::SerialReceiveData>::SharedPtr sub_;
     bool is_ReadInterface_;
     std::chrono::steady_clock::time_point last_receive_time_{};
     double serial_data_timeout_sec_{1.0};
     rclcpp::Publisher<rm_interfaces::msg::SerialCommand>::SharedPtr command_pub_;
+
+    bool updateMapYaw() {
+        constexpr double max_tf_age_sec = 0.5;
+        try {
+            const auto tf = tf_buffer_.lookupTransform("map", "base_link", tf2::TimePointZero);
+            const double age = (global_node_->now() - rclcpp::Time(tf.header.stamp)).seconds();
+            // 停发后 TF 缓存仍能返回上一帧，只在时间戳有效时更新角度。
+            if (std::abs(age) > max_tf_age_sec) {
+                return false;
+            }
+            setOutput("Map_yaw_rad", tf2::getYaw(tf.transform.rotation));
+            return true;
+        } catch (const tf2::TransformException &ex) {
+            RCLCPP_DEBUG_THROTTLE(global_node_->get_logger(), *global_node_->get_clock(),
+                                  2000, "无法读取车身偏航角: %s", ex.what());
+            return false;
+        }
+    }
 
     bool publishCommand() {
         const auto enabled = getInput<bool>("send_enabled");

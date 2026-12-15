@@ -9,44 +9,44 @@
 #include <Eigen/Eigen>
 #include "colortxt/color_txt.hpp"
 #include "iostream"
-#include "iomanip"
-#include <vector>
-#include <mutex>
-#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <string>
 #include <thread>
 #include <chrono>
 #include <rm_interfaces/msg/serial_receive_data.hpp>
 #include <rclcpp/rclcpp.hpp>
-
 // 添加必要的头文件
 #include <memory>
-#include <optional>  // 用于可选的返回值
+
 // sendmsg 类
 class sendmsg : public rclcpp::Node {
 public:
     sendmsg()
         : Node("sendmsg") {
         // 创建发布器，发布到 SerialReceiveData 话题，队列大小为 10
-        publisher_ = this->create_publisher<rm_interfaces::msg::SerialReceiveData>("SerialReceiveData", 10);
+        publisher_ = this->create_publisher<rm_interfaces::msg::SerialReceiveData>(
+            "SerialReceiveData", 10);
         // 支持指定伪终端或实际串口，默认设备和波特率保持原值。
         uart_.device_path_ = this->declare_parameter<std::string>("serial_port", "/dev/ttyACM0");
         uart_.speed_ = this->declare_parameter<int>("baud_rate", 115200);
         command_subscriber_ = this->create_subscription<rm_interfaces::msg::SerialCommand>(
             "/SerialCommand", rclcpp::QoS(1),
             std::bind(&sendmsg::command_callback, this, std::placeholders::_1));
-        // 创建定时器，每 50ms 调用一次回调函数
+        // 定时器周期为 50 ms
         timer_ = this->create_wall_timer(
             std::chrono::milliseconds(50),
             std::bind(&sendmsg::timer_callback, this));
     }
 
 private:
-    //接收串口消息
+    // 接收串口消息
     bool receiveData(UartTransporter &uart) {
         uint8_t package[44];
-        uint8_t header1="s";
-        uint8_t header2="p";
-        
+        uint8_t header1='s';
+        uint8_t header2='p';
+
         if (!uart.open()) {
             std::cout << "Failed to open serial port" << std::endl;
             return false;
@@ -66,14 +66,14 @@ private:
             return false;
         }
         if (uart.read(package, sizeof(package)) == sizeof(package)) {
-            if (header1 == package[0]&&package[1] == header2) {
+            if (header1 == package[0] && package[1] == header2) {
                 is_recover = package[2];
                 self_status = package[3];
                 zone_status = package[4];
                 is_defence = package[5];
-                std::memcpy(&hp,&package[6],sizeof(float));
+                std::memcpy(&hp, &package[6], sizeof(float));
                 return true;
-            }else {
+            } else {
                 std::cout << "Failed to open serial port\n";
                 std::cout << "invaild package header\n";
                 return false;
@@ -88,7 +88,7 @@ private:
         auto msg = rm_interfaces::msg::SerialReceiveData();
 
         if (receiveData(uart_)) {
-            // 根据实际需求将浮点数映射到消息字段
+            // 将接收的状态写入消息字段
             msg.judge_system_data.hp = hp;
             RCLCPP_INFO(this->get_logger(), "发布hp: %f", msg.judge_system_data.hp);
 
@@ -100,28 +100,28 @@ private:
             RCLCPP_INFO(this->get_logger(), "发布is_defence: %d", msg.judge_system_data.is_defence);
 
             msg.judge_system_data.is_attack = is_attack;
-            RCLCPP_INFO(this->get_logger(), "发布is_attack: %d", msg.judge_system_data.is_attack);
+            RCLCPP_INFO(this->get_logger(), "发布is_attack: %d",
+                        msg.judge_system_data.is_attack);
+
             msg.judge_system_data.is_recover = is_recover;
 
         } else {
-              // 没有收到有效帧时不发布零值消息，由订阅端判断数据超时。
-              // msg.judge_system_data.hp = 400.0;
-              // msg.judge_system_data.zone_status = false;
-              // msg.judge_system_data.is_defence = false;
-              // msg.judge_system_data.is_attack = false;
-              // RCLCPP_INFO(this->get_logger(), "使用默认值...........................");
-              return;
+            // 没有收到有效帧时不发布零值消息。
+            // 订阅端根据最近一次收到消息的时间判断是否超时。
+            return;
         }
 
         // 发布消息
         publisher_->publish(msg);
     }
 
-    // 成员变量
-    // 发送使用非阻塞 fd，处理短写和 EINTR，并限制等待时间。
+    // 接收和发送共用同一个串口文件描述符。
+    // 启用非阻塞模式时保留已有的文件状态标志。
+    // 发送回调另外处理短写和 EINTR，并限制等待时间。
     bool prepareNonBlocking(UartTransporter &uart) {
         const int flags = ::fcntl(uart.fd_, F_GETFL, 0);
-        if (flags < 0 || ::fcntl(uart.fd_, F_SETFL, flags | O_NONBLOCK) < 0) {
+        if (flags < 0 ||
+            ::fcntl(uart.fd_, F_SETFL, flags | O_NONBLOCK) < 0) {
             RCLCPP_ERROR(this->get_logger(), "设置串口非阻塞模式失败: %s", std::strerror(errno));
             uart.close();
             return false;
@@ -189,7 +189,7 @@ private:
     rclcpp::Subscription<rm_interfaces::msg::SerialCommand>::SharedPtr command_subscriber_;
     rclcpp::Publisher<rm_interfaces::msg::SerialReceiveData>::SharedPtr publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
-    UartTransporter uart_{"/dev/ttyACM0",115200};
+    UartTransporter uart_{"/dev/ttyACM0", 115200};
     float hp = 400.0;
     bool self_status = false;
     bool is_defence = false;
@@ -204,11 +204,11 @@ int main(int argc, char *argv[]) {
     rclcpp::init(argc, argv);
 
 
-    // 创建 sendmsg 节点，传入 CODSerial 对象
+    // 创建 sendmsg 串口节点
     auto node = std::make_shared<sendmsg>();
 
     while (rclcpp::ok()) {
-        // 处理ROS2事件，包括定时器回调
+        // 处理 ROS 2 事件，包括定时器回调
         rclcpp::spin_some(node);
 
         // 这里可以添加其他自定义任务

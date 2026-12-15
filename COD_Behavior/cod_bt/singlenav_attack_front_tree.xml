@@ -13,6 +13,8 @@
         <ReactiveFallback>
           <Inverter>
             <WriteToBlackboard Data_valid="{serial_data_valid}" Hp="{hp}"
+                               Map_yaw_rad="{map_yaw_rad}"
+                               Map_yaw_valid="{map_yaw_valid}"
                                send_enabled="{serial_send_enabled}"
                                command1="{serial_command1}"
                                command2="{serial_command2}"
@@ -148,6 +150,8 @@
     <Action ID="WriteToBlackboard"
             editable="true">
       <output_port name="Data_valid"/>
+      <output_port name="Map_yaw_rad" type="double"/>
+      <output_port name="Map_yaw_valid" type="bool"/>
       <input_port name="send_enabled" type="bool" default="false"/>
       <input_port name="command1" type="uint8" default="0"/>
       <input_port name="command2" type="uint8" default="0"/>

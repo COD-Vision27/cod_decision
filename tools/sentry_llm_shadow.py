@@ -32,7 +32,14 @@ def goal_name(msg, poses):
 
 def signature(state):
     hp, maximum = state["hp"], state["max_hp"]
-    band = "inactive" if hp is None or hp <= 0 else "low" if hp < maximum * .30 else "high" if hp > maximum * .75 else "middle"
+    if hp is None or hp <= 0:
+        band = "inactive"
+    elif hp < maximum * .30:
+        band = "low"
+    elif hp > maximum * .75:
+        band = "high"
+    else:
+        band = "middle"
     return (state["telemetry_valid"], band, state["current_goal"], state["navigation_state"])
 
 
@@ -60,7 +67,12 @@ class SentryShadow(Node):
 
     def on_serial(self, msg):
         hp = msg.judge_system_data.hp
-        self.hp = int(hp) if math.isfinite(hp) and hp.is_integer() else hp if math.isfinite(hp) else None
+        if not math.isfinite(hp):
+            self.hp = None
+        elif hp.is_integer():
+            self.hp = int(hp)
+        else:
+            self.hp = hp
         self.received_at = time.monotonic()
 
     def on_goal(self, msg):

@@ -1,9 +1,0 @@
-{
-  "package_name": "rm_interfaces",
-  "non_idl_tuples": [
-    "/home/ysl/ros2_ws/rm_interfaces:msg/Point2d.msg",
-    "/home/ysl/ros2_ws/rm_interfaces:msg/JudgeSystemData.msg",
-    "/home/ysl/ros2_ws/rm_interfaces:msg/SerialReceiveData.msg",
-    "/home/ysl/ros2_ws/rm_interfaces:srv/SetMode.srv"
-  ]
-}

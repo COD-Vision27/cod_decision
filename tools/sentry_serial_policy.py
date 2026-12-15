@@ -7,8 +7,7 @@ import numpy as np
 
 
 SCHEMA = "sentry-serial-nav-v1"
-SERIAL_FLAGS = ("zone_status", "self_status", "is_defence", "is_rec"
-"over")
+SERIAL_FLAGS = ("zone_status", "self_status", "is_defence", "is_recover")
 FEATURES = ("hp_div_400", *SERIAL_FLAGS)
 ACTIONS = ("go_central", "go_supply", "keep_target")
 DECISION_INTERVAL_S = 0.5
