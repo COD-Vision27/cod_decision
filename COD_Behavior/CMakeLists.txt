@@ -24,12 +24,22 @@ find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(behaviortree_ros2 REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
 
 add_executable(tree_1 src/cod_behavior.cpp)
 add_executable(test_1 test/test_GoZone.cpp)
 add_executable(test_2 test/test_OnZone.cpp)
 add_executable(test_3 test/test_LowHp.cpp)
 add_executable(test_4 test/test_Recover.cpp)
+
+add_executable(vision_communication_test test/vision_communication_test.cpp)
+ament_target_dependencies(vision_communication_test
+        rclcpp sensor_msgs visualization_msgs geometry_msgs tf2 tf2_geometry_msgs tf2_ros
+)
+
+add_executable(vision_test_publisher test/vision_test_publisher.cpp)
+ament_target_dependencies(vision_test_publisher rclcpp sensor_msgs visualization_msgs)
 
 ament_target_dependencies(tree_1
         ament_index_cpp
@@ -52,11 +62,12 @@ foreach(target IN LISTS serial_test_targets)
   ament_target_dependencies(${target} rclcpp rm_interfaces)
 endforeach()
 
+
 include_directories(
         include
 )
 
-install(TARGETS tree_1 ${serial_test_targets}
+install(TARGETS tree_1 ${serial_test_targets} vision_communication_test vision_test_publisher
         DESTINATION lib/${PROJECT_NAME}
 )
 

@@ -1,0 +1,51 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 24; 33; 45
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (0.25 m)
+      Enabled: true
+      Cell Size: 0.25
+      Plane: XY
+      Plane Cell Count: 12
+      Reference Frame: demo_grid
+      Color: 130; 153; 175
+      Alpha: 0.5
+    - Class: rviz_default_plugins/Axes
+      Name: base_link
+      Enabled: true
+      Reference Frame: base_link
+      Length: 0.4
+      Radius: 0.012
+    - Class: rviz_default_plugins/Axes
+      Name: Fixed frame
+      Enabled: true
+      Reference Frame: <Fixed Frame>
+      Length: 0.25
+      Radius: 0.009
+    - Class: rviz_default_plugins/Marker
+      Name: Fixed point
+      Enabled: true
+      Topic:
+        Value: /vision_test_publisher/base_link_marker
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 1
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 320
+      X: 0
+      Y: 0
+      Angle: 0
+Window Geometry:
+  Width: 1040
+  Height: 720
