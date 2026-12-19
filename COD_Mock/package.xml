@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cod_mock</name>
+  <version>0.1.0</version>
+  <description>Interactive referee and vision publishers for COD decision testing.</description>
+  <maintainer email="an9qi@yandex.com">arlo</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>rm_interfaces</exec_depend>
+  <exec_depend>auto_aim_interfaces</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

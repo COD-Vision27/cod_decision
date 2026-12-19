@@ -1,0 +1,94 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 33; 39; 48
+  Displays:
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Pursuit
+      Enabled: true
+      Namespaces:
+        enemy: true
+        range: true
+        best: true
+        candidates: false
+      Topic:
+        Value: /debug_attack_pose
+        Depth: 1
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Axes
+      Name: Robot
+      Enabled: true
+      Reference Frame: baselink
+      Length: 0.55
+      Radius: 0.045
+    - Class: rviz_default_plugins/Map
+      Name: Field
+      Enabled: true
+      Alpha: 0.8
+      Color Scheme: map
+      Draw Behind: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+      Update Topic:
+        Value: /map_updates
+    - Class: rviz_default_plugins/Map
+      Name: Global costmap
+      Enabled: true
+      Alpha: 0.55
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/costmap
+        Durability Policy: Transient Local
+      Update Topic:
+        Value: /global_costmap/costmap_updates
+    - Class: rviz_default_plugins/Map
+      Name: Local costmap
+      Enabled: true
+      Alpha: 0.4
+      Color Scheme: costmap
+      Topic:
+        Value: /local_costmap/costmap
+        Durability Policy: Transient Local
+      Update Topic:
+        Value: /local_costmap/costmap_updates
+    - Class: rviz_default_plugins/Path
+      Name: Global plan
+      Enabled: true
+      Line Style: Billboards
+      Line Width: 0.045
+      Color: 16; 156; 90
+      Topic:
+        Value: /plan
+    - Class: rviz_default_plugins/Path
+      Name: Local plan
+      Enabled: true
+      Line Style: Billboards
+      Line Width: 0.05
+      Color: 255; 155; 28
+      Topic:
+        Value: /local_plan
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetInitialPose
+    - Class: rviz_default_plugins/SetGoal
+    - Class: rviz_default_plugins/PublishPoint
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 55
+      X: 0
+      Y: 0
+      Angle: 0
+Window Geometry:
+  Width: 1150
+  Height: 800

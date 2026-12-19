@@ -1,0 +1,70 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 24; 33; 45
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Clickable map
+      Enabled: true
+      Alpha: 0.15
+      Color Scheme: map
+      Draw Behind: false
+      Topic:
+        Value: /pursuit_demo/global_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Update Topic:
+        Value: /pursuit_demo/global_costmap/costmap_updates
+        Reliability Policy: Reliable
+        Depth: 10
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (1 m)
+      Enabled: true
+      Cell Size: 1
+      Plane: XY
+      Plane Cell Count: 20
+      Reference Frame: map
+      Color: 130; 153; 175
+      Alpha: 0.5
+    - Class: rviz_default_plugins/Axes
+      Name: Robot
+      Enabled: true
+      Reference Frame: base_link
+      Length: 0.6
+      Radius: 0.04
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Target and candidates
+      Enabled: true
+      Topic:
+        Value: /pursuit_demo/debug_attack_pose
+        Depth: 1
+    - Class: rviz_default_plugins/Pose
+      Name: Navigation goal
+      Enabled: true
+      Shape: Arrow
+      Color: 255; 196; 75
+      Topic:
+        Value: /pursuit_demo/goal_pose
+        Depth: 1
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/PublishPoint
+      Single click: false
+      Topic:
+        Value: /pursuit_demo/clicked_point
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 63
+      X: 3
+      Y: 0
+      Angle: 0
+Window Geometry:
+  Width: 1100
+  Height: 760

@@ -28,7 +28,7 @@ AA 55 01 02 03 05
 
 ## 黑板和发布时机
 
-`cod_behavior.cpp` 启动时用以下 ROS2 参数初始化黑板：
+`COD_Behavior/src/runtime/blackboard.cpp` 启动时用以下 ROS2 参数初始化黑板：
 
 | ROS2 参数 / 黑板键 | 默认值 | 节点输入端口 |
 | --- | --- | --- |

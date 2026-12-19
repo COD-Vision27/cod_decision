@@ -1,0 +1,14 @@
+cod_behavior:
+  ros__parameters:
+    cod_bt_path: "trees/pursuit_tree.xml"
+    pursuit:
+      enabled: true
+      target_timeout: 0.3       # 秒，视觉测量与接收超时
+      costmap_timeout: 2.0      # 秒，全图或增量更新超时
+    CalculateAttackPose:
+      attack_radius: 0.5        # 米
+      num_sectors: 36
+      cost_threshold: 50        # OccupancyGrid 代价，未知栅格始终排除
+      robot_base_frame: "base_link"
+      transform_tolerance: 0.01 # 秒，限制单线程行为树中的 TF 等待
+      visualize: true

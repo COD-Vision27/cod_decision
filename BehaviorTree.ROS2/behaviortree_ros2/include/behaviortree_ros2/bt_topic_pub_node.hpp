@@ -190,7 +190,12 @@ inline NodeStatus RosTopicPubNode<T>::tick()
   // Throttle: skip publish if min_pub_interval_ms > 0 and interval not yet elapsed
   unsigned min_interval_ms = 0;
   getInput("min_pub_interval_ms", min_interval_ms);
-  if(min_interval_ms > 0 && has_published_once_)
+  // Only throttle repeats from the same publisher. A different branch may
+  // have replaced this topic's last goal since this instance was last ticked.
+  const std::string owner_key = "__publisher_uid:" + prev_topic_name_;
+  uint16_t owner;
+  if(min_interval_ms > 0 && has_published_once_ &&
+     config().blackboard->get(owner_key, owner) && owner == UID())
   {
     auto now = std::chrono::steady_clock::now();
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -207,6 +212,7 @@ inline NodeStatus RosTopicPubNode<T>::tick()
     return NodeStatus::FAILURE;
   }
   publisher_->publish(msg);
+  config().blackboard->set(owner_key, UID());
   last_publish_time_ = std::chrono::steady_clock::now();
   has_published_once_ = true;
   return NodeStatus::SUCCESS;
